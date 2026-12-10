@@ -16,8 +16,6 @@ jobs:
           caching: 'false'
       - name: Ouput information
         run: echo "Cache used? ${{ steps.cache-deps.outputs.used-cache }}"
-      -
-
       - name: Install dependencies
         if: steps.cache.outputs.cache-hit != 'true'
         run: npm ci
