@@ -1,0 +1,30 @@
+name: 'Get cache dependencies'
+description: 'Get the cache dependencies and cache them'
+#add inputs under inputs
+inputs:
+  caching: 
+    description: Weather to add dependencies or not
+    required: false
+    default: 'true'
+#we dont have on and steps we haven run and using must be compposite
+outputs:
+  use-cache:
+    description: "Weather the cache was used"
+    value: ${{ steps.install.outputs.cache }}
+runs: 
+  using: 'composite'
+  steps:
+    - name: Cache dependencies
+      #if true it will run
+      if: inputs.caching == 'true'
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
+    - name: Install dependencies
+      id: install
+      if: steps.cache.outputs.cache-hit != 'true' || inputs.caching !='true'
+      run: npm ci
+      echo "::set-output name=cache::'${{ inputs.caching }}'"
+      shell: bash #must add here
